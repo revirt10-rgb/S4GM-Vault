@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S4GM VAULT - Steam Library</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-image: radial-gradient(circle at top, rgba(28, 31, 38, 0.85) 0%, rgba(11, 14, 20, 1) 100%), url('Fondo.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: white; font-family: 'Inter', sans-serif; margin: 0; padding: 40px;
+        }
+        header { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto 50px auto; }
+        .logo { font-size: 26px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .logo span { color: #5865f2; }
+        .live-indicator { color: #4cd137; font-size: 13px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; }
+        .card { background: rgba(22, 27, 34, 0.8); backdrop-filter: blur(8px); border-radius: 15px; padding: 25px; border: 1px solid #30363d; transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); border-color: #5865f2; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .icon-box { background: #0d1117; width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; }
+        .account-title { font-size: 18px; font-weight: bold; word-break: break-all; color: #fff; }
+        .platform-tag { color: #8b949e; font-size: 13px; display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+        .platform-tag::before { content: "●"; color: #5865f2; }
+        .btn-view { display: block; background: #1f2937; color: white; padding: 12px; border-radius: 8px; text-decoration: none; text-align: center; margin-top: 20px; font-weight: bold; font-size: 14px; transition: 0.2s; }
+        .btn-view:hover { background: #5865f2; }
+        .date { font-size: 11px; color: #484f58; margin-top: 15px; display: block; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">S4GM <span>VAULT</span></div>
+        <div class="live-indicator"><i class="fas fa-circle" style="font-size: 7px;"></i> LIVE</div>
+    </header>
+
+    <div class="library-grid" id="main-library">
+        <div class="card">
+            <div class="account-title">Esperando cuentas nueva</div>
+            <p style="color: #8b949e; font-size: 14px;">El bot se está sincronizando.</p>
+        </div>
+    </div>
+
+    <script>
+        let biblioteca = [];
+
+        async function syncWithBot() {
+            try {
+                const res = await fetch('cuentas.json');
+                if (!res.ok) return;
+                const data = await res.json();
+                
+                if (biblioteca.length === 0 || data.contenido !== biblioteca[0].contenido) {
+                    biblioteca.unshift(data);
+                    updateUI();
+                }
+            } catch (e) {
+                console.log("Esperando archivo cuentas.json...");
+            }
+        }
+
+        function updateUI() {
+            const grid = document.getElementById('main-library');
+            grid.innerHTML = "";
+            
+            biblioteca.forEach(acc => {
+                const user = acc.contenido.split(':')[0] || "Nueva Cuenta";
+                grid.innerHTML += `
+                    <div class="card">
+                        <div class="icon-box"><i class="fab fa-steam fa-lg" style="color:#66c0f4"></i></div>
+                        <div class="account-title">${user}</div>
+                        <div class="platform-tag">Steam</div>
+                        <a href="#" class="btn-view" onclick="alert('Datos: ${acc.contenido}')">View Credentials</a>
+                        <span class="date">${new Date().toLocaleDateString()}</span>
+                    </div>`;
+            });
+        }
+
+        setInterval(syncWithBot, 5000);
+        syncWithBot();
+    </script>
+</body>
+</html>
